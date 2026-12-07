@@ -1,0 +1,123 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Conexión a Internet para Firebase y MQTT -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- CU-07 / RF-20: leer códigos de barras con la cámara -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- CU-08 / RF-25: ubicación actual -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
+    <!-- Android 11+: Google Maps y navegador -->
+    <queries>
+        <package android:name="com.google.android.apps.maps" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ComercializadoraAngel">
+
+        <!-- Splash: pantalla inicial -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- CU-01: Login -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
+        <!-- Catálogo de productos -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- Registro y modificación de productos -->
+        <activity
+            android:name=".ProductoFormActivity"
+            android:exported="false" />
+
+        <!-- Categorías -->
+        <activity
+            android:name=".CategoriasActivity"
+            android:exported="false" />
+
+        <!-- Gestión de proveedores -->
+        <activity
+            android:name=".ProveedoresActivity"
+            android:exported="false" />
+
+        <!-- Usuarios y roles -->
+        <activity
+            android:name=".UsuariosActivity"
+            android:exported="false" />
+
+        <!-- Entradas y salidas de inventario -->
+        <activity
+            android:name=".MovimientoActivity"
+            android:exported="false" />
+
+        <!-- Historial de movimientos -->
+        <activity
+            android:name=".HistorialActivity"
+            android:exported="false" />
+
+        <!-- Informe de stock -->
+        <activity
+            android:name=".InformeStockActivity"
+            android:exported="false" />
+
+        <!-- Ubicación de la empresa -->
+        <activity
+            android:name=".UbicacionActivity"
+            android:exported="false" />
+
+        <!-- Lector de códigos de barras ZXing -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
+
+        <!-- Compartir PDF del informe -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

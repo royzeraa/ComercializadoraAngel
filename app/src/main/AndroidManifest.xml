@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -6,6 +7,7 @@
 
     <!-- CU-07 / RF-20: leer códigos de barras con la cámara -->
     <uses-permission android:name="android.permission.CAMERA" />
+
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
@@ -13,6 +15,7 @@
     <!-- CU-08 / RF-25: ubicación actual -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <uses-feature
         android:name="android.hardware.location.gps"
         android:required="false" />
@@ -20,10 +23,12 @@
     <!-- Android 11+: Google Maps y navegador -->
     <queries>
         <package android:name="com.google.android.apps.maps" />
+
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
@@ -45,10 +50,12 @@
             android:name=".SplashActivity"
             android:exported="true"
             android:noHistory="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
         <!-- CU-01: Login -->
@@ -101,6 +108,11 @@
             android:name=".UbicacionActivity"
             android:exported="false" />
 
+        <!-- NUEVO: Comunicación MQTT -->
+        <activity
+            android:name=".MqttActivity"
+            android:exported="false" />
+
         <!-- Lector de códigos de barras ZXing -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
@@ -113,9 +125,11 @@
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
+
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
+
         </provider>
 
     </application>

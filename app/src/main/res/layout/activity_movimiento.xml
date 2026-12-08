@@ -126,7 +126,7 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Solo entradas: proveedor y documento (opcionales) -->
+            <!-- Solo entradas: proveedor y documento -->
             <LinearLayout
                 android:id="@+id/llEntrada"
                 android:layout_width="match_parent"
@@ -158,7 +158,7 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
-            <!-- Solo salidas: motivo (obligatorio) y destinatario -->
+            <!-- Solo salidas: motivo y destinatario -->
             <LinearLayout
                 android:id="@+id/llSalida"
                 android:layout_width="match_parent"
@@ -215,6 +215,7 @@
                     android:minLines="2" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Confirmar movimiento -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnConfirmar"
                 style="@style/Widget.Angel.Button"
@@ -222,6 +223,17 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="28dp"
                 android:text="Confirmar" />
+
+            <!-- NUEVO: Consultar movimientos de Firebase -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerFirebase"
+                style="@style/Widget.Angel.Button"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:text="Ver movimientos en Firebase" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

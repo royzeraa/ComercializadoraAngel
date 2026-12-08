@@ -37,6 +37,12 @@
         android:title="Ubicación de la empresa"
         app:showAsAction="never" />
 
+    <!-- Comunicación MQTT -->
+    <item
+        android:id="@+id/action_mqtt"
+        android:title="Comunicación MQTT"
+        app:showAsAction="never" />
+
     <item
         android:id="@+id/action_categorias"
         android:title="Categorías"
@@ -56,4 +62,5 @@
         android:id="@+id/action_logout"
         android:title="Cerrar sesión"
         app:showAsAction="never" />
+
 </menu>

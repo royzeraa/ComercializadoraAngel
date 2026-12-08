@@ -32,6 +32,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -58,12 +59,17 @@ public class MovimientoActivity extends AppCompatActivity {
     private ProductoItem producto;
 
     private TextInputLayout tilProducto, tilCantidad, tilMotivo;
+
     private TextInputEditText etProducto, etCantidad, etDocumento,
             etMotivo, etDestinatario, etObservacion;
 
     private MaterialCardView cardProducto;
+
     private TextView tvProductoNombre, tvProductoDetalle, tvProductoStock;
+
     private Spinner spProveedor;
+
+    private MaterialButton btnVerFirebase;
 
     private final List<Proveedor> proveedores = new ArrayList<>();
 
@@ -149,6 +155,9 @@ public class MovimientoActivity extends AppCompatActivity {
         MaterialButton btnConfirmar =
                 findViewById(R.id.btnConfirmar);
 
+        // NUEVO: botón para consultar movimientos de Firebase
+        btnVerFirebase = findViewById(R.id.btnVerFirebase);
+
         findViewById(R.id.llEntrada).setVisibility(
                 esEntrada ? View.VISIBLE : View.GONE);
 
@@ -198,6 +207,10 @@ public class MovimientoActivity extends AppCompatActivity {
 
         btnConfirmar.setOnClickListener(
                 v -> confirmar());
+
+        // NUEVO: consultar los registros guardados en Firestore
+        btnVerFirebase.setOnClickListener(
+                v -> consultarMovimientosFirebase());
 
         int idPreseleccionado = getIntent().getIntExtra(
                 EXTRA_ID_PRODUCTO, -1);
@@ -584,6 +597,113 @@ public class MovimientoActivity extends AppCompatActivity {
                             findViewById(R.id.main),
                             "Movimiento guardado localmente, pero no se pudo sincronizar con Firebase");
                 });
+    }
+
+    // ---------------- NUEVO: CONSULTAR FIREBASE ----------------
+
+    private void consultarMovimientosFirebase() {
+
+        btnVerFirebase.setEnabled(false);
+        btnVerFirebase.setText("Consultando...");
+
+        firestore.collection("movimientos_inventario")
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+
+                    btnVerFirebase.setEnabled(true);
+                    btnVerFirebase.setText("Ver movimientos en Firebase");
+
+                    List<String> movimientos = new ArrayList<>();
+
+                    for (QueryDocumentSnapshot documento : queryDocumentSnapshots) {
+
+                        String nombre = obtenerTexto(documento, "nombreProducto");
+                        String sku = obtenerTexto(documento, "skuCodigo");
+                        String tipo = obtenerTexto(documento, "tipo");
+                        String fecha = obtenerTexto(documento, "fecha");
+                        String unidad = obtenerTexto(documento, "unidadMedida");
+
+                        String cantidad = obtenerTexto(documento, "cantidad");
+                        String stock = obtenerTexto(documento, "stockResultante");
+
+                        String observacion = obtenerTexto(documento, "observacion");
+
+                        StringBuilder detalle = new StringBuilder();
+
+                        detalle.append("Producto: ").append(nombre);
+                        detalle.append("\nSKU: ").append(sku);
+                        detalle.append("\nTipo: ").append(tipo);
+                        detalle.append("\nCantidad: ").append(cantidad)
+                                .append(" ").append(unidad);
+                        detalle.append("\nStock resultante: ").append(stock);
+                        detalle.append("\nFecha: ").append(fecha);
+
+                        if (!observacion.isEmpty()) {
+                            detalle.append("\nObservación: ").append(observacion);
+                        }
+
+                        movimientos.add(detalle.toString());
+                    }
+
+                    if (movimientos.isEmpty()) {
+
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle("Movimientos en Firebase")
+                                .setMessage("No existen movimientos almacenados en Firebase.")
+                                .setPositiveButton("Aceptar", null)
+                                .show();
+
+                        return;
+                    }
+
+                    String[] lista = movimientos.toArray(new String[0]);
+
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Movimientos almacenados en Firebase ("
+                                    + movimientos.size() + ")")
+                            .setItems(lista, (dialog, which) -> {
+
+                                // Mostrar el detalle del movimiento seleccionado
+                                new MaterialAlertDialogBuilder(this)
+                                        .setTitle("Detalle del movimiento")
+                                        .setMessage(movimientos.get(which))
+                                        .setPositiveButton("Cerrar", null)
+                                        .show();
+                            })
+                            .setPositiveButton("Cerrar", null)
+                            .show();
+
+                    Log.d(
+                            "FIREBASE",
+                            "Movimientos recuperados: " + movimientos.size());
+                })
+                .addOnFailureListener(e -> {
+
+                    btnVerFirebase.setEnabled(true);
+                    btnVerFirebase.setText("Ver movimientos en Firebase");
+
+                    Log.e(
+                            "FIREBASE",
+                            "Error al consultar movimientos",
+                            e);
+
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Error de Firebase")
+                            .setMessage("No se pudieron recuperar los movimientos.\n\n"
+                                    + e.getLocalizedMessage())
+                            .setPositiveButton("Aceptar", null)
+                            .show();
+                });
+    }
+
+    // Convierte los valores recuperados de Firestore a texto
+    private String obtenerTexto(
+            QueryDocumentSnapshot documento,
+            String campo) {
+
+        Object valor = documento.get(campo);
+
+        return valor == null ? "" : String.valueOf(valor);
     }
 
     // ---------------- PUBLICAR MOVIMIENTO MQTT ----------------

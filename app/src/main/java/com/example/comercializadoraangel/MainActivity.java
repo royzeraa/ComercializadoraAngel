@@ -1,3 +1,4 @@
+
 package com.example.comercializadoraangel;
 
 import android.content.Intent;
@@ -29,7 +30,9 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.List;
 
-/** Pantalla principal: catálogo de productos con búsqueda y escáner (RF-04, RF-05, RF-07, RF-08, RF-17, RF-20). */
+/**
+ * Pantalla principal: catálogo de productos con búsqueda y escáner.
+ */
 public class MainActivity extends AppCompatActivity {
 
     private SessionManager session;
@@ -59,7 +62,9 @@ public class MainActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         getSupportActionBar().setTitle("Catálogo de productos");
-        getSupportActionBar().setSubtitle(session.getNombreCompleto() + " · " + session.getNombreRol());
+        getSupportActionBar().setSubtitle(
+                session.getNombreCompleto() + " · " + session.getNombreRol()
+        );
 
         rvProductos = findViewById(R.id.rvProductos);
         tvVacio = findViewById(R.id.tvVacio);
@@ -83,20 +88,26 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onDetalle(ProductoItem producto) {
-                ProductoDetalleDialog.mostrar(MainActivity.this, producto, session.puedeRegistrarMovimientos());
+                ProductoDetalleDialog.mostrar(
+                        MainActivity.this,
+                        producto,
+                        session.puedeRegistrarMovimientos()
+                );
             }
         });
+
         rvProductos.setLayoutManager(new LinearLayoutManager(this));
         rvProductos.setAdapter(adapter);
 
-        // RF-03: solo el administrador registra productos
+        // RF-03: solo el administrador registra productos.
         if (esAdmin) {
-            fab.setOnClickListener(v -> startActivity(new Intent(this, ProductoFormActivity.class)));
+            fab.setOnClickListener(v ->
+                    startActivity(new Intent(this, ProductoFormActivity.class)));
         } else {
             fab.setVisibility(View.GONE);
         }
 
-        // RF-05: búsqueda por nombre o SKU mientras se escribe
+        // RF-05: búsqueda por nombre o SKU.
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -112,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // CU-07: lector de códigos de barras (se registra aquí, antes de que la pantalla esté visible)
+        // CU-07: lector de códigos de barras.
         escaner = new EscanerCodigo(this, new EscanerCodigo.Listener() {
             @Override
             public void onCodigoLeido(String codigo) {
@@ -121,9 +132,10 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPermisoDenegado() {
-                // Flujo alterno: permiso denegado -> se ofrece la búsqueda manual
-                UiUtils.mensaje(findViewById(R.id.main),
-                        "Sin permiso de cámara. Use la búsqueda manual por nombre, SKU o código.");
+                UiUtils.mensaje(
+                        findViewById(R.id.main),
+                        "Sin permiso de cámara. Use la búsqueda manual por nombre, SKU o código."
+                );
                 etBuscar.requestFocus();
             }
         });
@@ -131,67 +143,103 @@ public class MainActivity extends AppCompatActivity {
         cargarProductos("");
     }
 
-    /** CU-07 pasos 45 a 47: consulta el producto asociado al código leído y muestra su ficha. */
+    /**
+     * Consulta el producto asociado al código leído.
+     */
     private void mostrarResultadoEscaneo(String codigo) {
         ProductoItem p = dbHelper.buscarProductoPorCodigo(codigo);
+
         if (p == null) {
-            MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
-                    .setTitle("Producto no encontrado")
-                    .setMessage("No hay ningún producto asociado al código \"" + codigo + "\" (formato "
-                            + EscanerCodigo.getUltimoFormato() + ", " + codigo.length() + " dígitos).\n\n"
-                            + "Si no es el número que esperabas, vuelve a escanear: enfoca TODO el código, "
-                            + "a 15-20 cm, sin reflejos ni brillo en la pantalla.")
-                    .setPositiveButton("Escanear otro", (d, w) -> escaner.escanear())
-                    .setNegativeButton("Cerrar", null);
+            MaterialAlertDialogBuilder builder =
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Producto no encontrado")
+                            .setMessage(
+                                    "No hay ningún producto asociado al código \""
+                                            + codigo + "\" (formato "
+                                            + EscanerCodigo.getUltimoFormato()
+                                            + ", " + codigo.length()
+                                            + " dígitos).\n\n"
+                                            + "Si no es el número que esperabas, vuelve a escanear: "
+                                            + "enfoca TODO el código, a 15-20 cm, "
+                                            + "sin reflejos ni brillo en la pantalla."
+                            )
+                            .setPositiveButton("Escanear otro",
+                                    (d, w) -> escaner.escanear())
+                            .setNegativeButton("Cerrar", null);
+
             if (session.esAdministrador()) {
-                // El administrador puede dar de alta el producto con el código recién leído
                 builder.setNeutralButton("Registrar producto", (d, w) -> {
                     Intent i = new Intent(this, ProductoFormActivity.class);
                     i.putExtra(ProductoFormActivity.EXTRA_CODIGO_BARRAS, codigo);
                     startActivity(i);
                 });
             }
+
             builder.show();
+
         } else if (p.activo != 1) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle("Producto deshabilitado")
-                    .setMessage("\"" + p.nombre + "\" (SKU " + p.skuCodigo + ") está deshabilitado.")
-                    .setPositiveButton("Escanear otro", (d, w) -> escaner.escanear())
+                    .setMessage(
+                            "\"" + p.nombre + "\" (SKU "
+                                    + p.skuCodigo + ") está deshabilitado."
+                    )
+                    .setPositiveButton("Escanear otro",
+                            (d, w) -> escaner.escanear())
                     .setNegativeButton("Cerrar", null)
                     .show();
+
         } else {
-            ProductoDetalleDialog.mostrar(this, p, session.puedeRegistrarMovimientos());
+            ProductoDetalleDialog.mostrar(
+                    this,
+                    p,
+                    session.puedeRegistrarMovimientos()
+            );
         }
     }
 
-    /** Vuelve a consultar el catálogo al volver a la pantalla (por ejemplo, tras editar un producto). */
+    /**
+     * Actualiza el catálogo al regresar a la pantalla.
+     */
     @Override
     protected void onResume() {
         super.onResume();
+
         if (adapter != null) {
             cargarProductos(UiUtils.texto(etBuscar));
         }
     }
 
-    /** RF-04 / RF-05: lista los productos activos que coinciden con el texto buscado. */
+    /**
+     * Lista los productos activos que coinciden con la búsqueda.
+     */
     private void cargarProductos(String texto) {
         List<ProductoItem> lista = dbHelper.buscarProductos(texto);
         adapter.setProductos(lista);
+
         boolean vacio = lista.isEmpty();
+
         tvVacio.setVisibility(vacio ? View.VISIBLE : View.GONE);
         rvProductos.setVisibility(vacio ? View.GONE : View.VISIBLE);
     }
 
-    /** RF-08: baja lógica (activo = 0). */
+    /**
+     * Baja lógica del producto.
+     */
     private void confirmarDeshabilitar(ProductoItem producto) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Deshabilitar producto")
-                .setMessage("¿Desea deshabilitar \"" + producto.nombre + "\"? "
-                        + "El historial se conserva y dejará de aparecer en el catálogo.")
+                .setMessage(
+                        "¿Desea deshabilitar \"" + producto.nombre + "\"? "
+                                + "El historial se conserva y dejará de aparecer en el catálogo."
+                )
                 .setPositiveButton("Deshabilitar", (dialog, which) -> {
                     dbHelper.deshabilitarProducto(producto.idProducto);
                     cargarProductos(UiUtils.texto(etBuscar));
-                    UiUtils.mensaje(findViewById(R.id.main), "Producto deshabilitado");
+                    UiUtils.mensaje(
+                            findViewById(R.id.main),
+                            "Producto deshabilitado"
+                    );
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();
@@ -202,52 +250,70 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
+
         if (!session.esAdministrador()) {
             menu.findItem(R.id.action_proveedores).setVisible(false);
             menu.findItem(R.id.action_usuarios).setVisible(false);
         }
-        // El rol Consulta no registra entradas ni salidas
+
+        // El rol Consulta no registra entradas ni salidas.
         if (!session.puedeRegistrarMovimientos()) {
             menu.findItem(R.id.action_entrada).setVisible(false);
             menu.findItem(R.id.action_salida).setVisible(false);
         }
+
         return true;
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+
         if (id == R.id.action_escanear) {
             escaner.escanear();
             return true;
+
         } else if (id == R.id.action_entrada) {
             abrirMovimiento(Movimiento.ENTRADA);
             return true;
+
         } else if (id == R.id.action_salida) {
             abrirMovimiento(Movimiento.SALIDA);
             return true;
+
         } else if (id == R.id.action_historial) {
             startActivity(new Intent(this, HistorialActivity.class));
             return true;
+
         } else if (id == R.id.action_informe) {
             startActivity(new Intent(this, InformeStockActivity.class));
             return true;
+
         } else if (id == R.id.action_ubicacion) {
             startActivity(new Intent(this, UbicacionActivity.class));
             return true;
+
+        } else if (id == R.id.action_mqtt) {
+            startActivity(new Intent(this, MqttActivity.class));
+            return true;
+
         } else if (id == R.id.action_categorias) {
             startActivity(new Intent(this, CategoriasActivity.class));
             return true;
+
         } else if (id == R.id.action_proveedores) {
             startActivity(new Intent(this, ProveedoresActivity.class));
             return true;
+
         } else if (id == R.id.action_usuarios) {
             startActivity(new Intent(this, UsuariosActivity.class));
             return true;
+
         } else if (id == R.id.action_logout) {
             confirmarCierreSesion();
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
 
@@ -257,7 +323,7 @@ public class MainActivity extends AppCompatActivity {
         startActivity(i);
     }
 
-    // ---------------------- CU-02: Cerrar sesión ----------------------
+    // ---------------------- Cerrar sesión ----------------------
 
     private void confirmarCierreSesion() {
         new MaterialAlertDialogBuilder(this)
@@ -271,10 +337,15 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** Limpia la pila de navegación para que el botón Atrás no abra pantallas protegidas. */
+    /**
+     * Limpia la pila de navegación para volver al login.
+     */
     private void volverAlLogin() {
         Intent i = new Intent(this, LoginActivity.class);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        i.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
         startActivity(i);
     }
 }
